@@ -97,11 +97,12 @@ The five `__init__.py` files in src, pipeline, and its three subpackages are emp
 | RAW_DIR | data/raw/ — source data |
 | INTERIM_DIR | data/interim/ — merged data |
 | PROCESSED_DIR | data/processed/ — cleaned data |
-| OUTPUT_DIR, FIGURES_DIR, TABLES_DIR | outputs/, outputs/figures/, outputs/tables/ |
+| OUTPUT_DIR, FIGURES_DIR | outputs/, outputs/figures/ |
+| REVISED_CHARTS_DIR, MODELLING_FIGURES_DIR | outputs/revised_charts/, outputs/figures/Modelling/ |
 | NOTEBOOKS_DIR, REPORTS_DIR | notebooks/, reports/ |
-| PRESENTATION_DIR, DOCS_DIR | presentation/, docs/ |
+| DOCS_DIR | docs/ |
 
-Importing paths.py creates interim, processed, figures, and tables directories if needed, including parents. It does not create raw CSV files or document contents. Imports can therefore create directories before a merge runs.
+Importing paths.py creates interim, processed, and figures directories if needed, including parents. It does not create raw CSV files or document contents. Imports can therefore create directories before a merge runs.
 
 `src/config.py` defines RANDOM_SEED=42; the merge implementation does not use it. Importing run_merge.py can configure console logging; see [Pipeline entry point](#fn-run-pipeline).
 

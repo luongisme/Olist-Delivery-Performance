@@ -14,20 +14,21 @@ PROCESSED_DIR = DATA_DIR / "processed"
 # Output directories
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
 FIGURES_DIR = OUTPUT_DIR / "figures"
-TABLES_DIR = OUTPUT_DIR / "tables"
+REVISED_CHARTS_DIR = OUTPUT_DIR / "revised_charts"
+MODELLING_FIGURES_DIR = FIGURES_DIR / "Modelling"
 
 # Other project directories
 NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"
 REPORTS_DIR = PROJECT_ROOT / "reports"
-PRESENTATION_DIR = PROJECT_ROOT / "presentation"
 DOCS_DIR = PROJECT_ROOT / "docs"
 
 
 # Create generated-output directories if they do not exist
 for directory in [
+    RAW_DIR,
     INTERIM_DIR,
     PROCESSED_DIR,
     FIGURES_DIR,
-    TABLES_DIR,
+    REVISED_CHARTS_DIR,
 ]:
     directory.mkdir(parents=True, exist_ok=True)
