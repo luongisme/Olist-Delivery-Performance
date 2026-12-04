@@ -1,16 +1,16 @@
 # Olist Delivery Performance
 
-**Delivery-delay analysis, visualization, and predictive modeling using Brazilian e-commerce data.**
+This project examines delivery performance in Brazilian e-commerce using Olist data. It helps a Supply Chain Director choose which orders to review when investigating late deliveries.
 
-This project uses the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) to help a **Supply Chain Director** identify delivery periods and routes worth investigating.
+## Research question
 
-**Research question:** Which delivery time slots have the most late orders?
+> Which delivery time slots cause the most late orders?
 
-A *time slot* is a six-hour interval based on **order approval time**, not a scheduled delivery window. The analysis reports observed associations, **not causal effects**.
+Each order is counted once and assigned to a six-hour slot based on its approval time. An order is late when its actual delivery date is later than its estimated delivery date. The analysis describes observed associations; evaluating the effect of changing approval times requires additional operational evidence.
 
 ## Key findings
 
-An order is late when its actual delivery date is later than its estimated delivery date. Each eligible delivered order is counted once.
+The table covers delivered orders retained after cleaning. Each rate uses the orders in its slot.
 
 | Approval time | Delivered orders | Late orders | Late rate |
 |---|---:|---:|---:|
@@ -18,73 +18,50 @@ An order is late when its actual delivery date is later than its estimated deliv
 | 06:00–12:00 | 18,017 | 1,143 | 6.34% |
 | 12:00–18:00 | 30,448 | **2,085** | 6.85% |
 | 18:00–24:00 | 26,700 | 1,826 | 6.84% |
-| **Total** | **95,075** | **6,509** | **6.85%** |
 
-- **Most late cases:** 12:00–18:00 (2,085 orders).
-- **Highest late rate:** 00:00–06:00 (7.31%).
-- **Route for further investigation:** SP → RJ, particularly afternoon-approved orders purchased in November–December 2017 and February–March 2018.
+Afternoon approvals accounted for the most late deliveries, with 630 more cases than overnight approvals, making them the first priority when reviewing the largest number of late cases. For an initial operational review, the São Paulo → Rio de Janeiro route offers a specific starting point: orders purchased in November–December 2017 and February–March 2018 accounted for 282 of its 392 late afternoon deliveries.
 
-See the [analysis notebook](notebooks/03_analysis.ipynb) and [report](reports/Analysis_Report.md) for detailed evidence and limitations.
+[Explore the analysis notebook](notebooks/03_analysis.ipynb)
 
-## Quick start
+## Data and approach
 
-**1. Clone and install** (preferably in a dedicated Python environment):
+The [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) is published by Olist under the CC BY-NC-SA 4.0 license. Five source tables are merged, profiled and cleaned before analysis at order level. The cleaned dataset contains 108,571 item rows belonging to 95,075 delivered orders.
+
+The analysis compares approval slots using a Chi-square test, then examines routes, purchase months and delivery stages.
+
+A modelling notebook estimates the risk of late delivery at order approval. It compares logistic regression, random forest and XGBoost against a dummy baseline using chronological training, validation and test sets.
+
+## Reproduce the workflow
+
+From the repository root, install the pinned dependencies:
 
 ```bash
-git clone https://github.com/luongisme/Olist-Delivery-Performance.git
-cd Olist-Delivery-Performance
 python -m pip install -r requirements.txt
 ```
 
-**2. Download the [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)** and place these five files in `data/raw/`:
+Download and extract the [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), then place these five files in `data/raw/`:
 
-```text
-olist_order_items_dataset.csv
-olist_orders_dataset.csv
-olist_customers_dataset.csv
-olist_products_dataset.csv
-olist_sellers_dataset.csv
-```
+- `olist_order_items_dataset.csv`
+- `olist_orders_dataset.csv`
+- `olist_customers_dataset.csv`
+- `olist_products_dataset.csv`
+- `olist_sellers_dataset.csv`
 
-**3. Launch Jupyter** from the repository root:
+Start Jupyter from the repository root:
 
 ```bash
 jupyter lab
 ```
 
-Run notebook cells from top to bottom in a fresh kernel. Raw and generated datasets are not committed to Git.
+Run notebooks `00`, `01`, `02` and `03` in order. Notebook `00` saves the merged table to `data/interim/`; notebook `02` saves the cleaned table to `data/processed/`. Notebook `03` reads both tables to compare outcomes before and after cleaning. It analyzes all eligible orders without random sampling. After notebook `02` has saved the cleaned dataset, notebooks `04` and `05` can run independently of `03` to produce revised charts and run prediction experiments. Data files are created locally.
 
-## Notebook workflow
+## Explore the project
 
-| Notebook | Purpose | Main output |
+| Phase | Output | Links |
 |---|---|---|
-| [00 · Merging](notebooks/00_data_merging.ipynb) | Merge and validate five source tables | `data/interim/` |
-| [01 · EDA](notebooks/01_exploratory_data_analysis.ipynb) | Profile merged data | In-memory diagnostics |
-| [02 · Cleaning](notebooks/02_data_cleaning.ipynb) | Prepare eligible delivered orders | `data/processed/` |
-| [03 · Analysis](notebooks/03_analysis.ipynb) | Compare approval slots, routes, and delivery stages | Tables and figures in notebook |
-| [04 · Visualisation](notebooks/04_visualisation.ipynb) | Create four revised analytical charts | `outputs/revised_charts/` |
-| [05 · Modelling](notebooks/05_modelling.ipynb) | Evaluate late-delivery prediction models | Test metrics and diagnostic figures |
-
-**Execution:** For the complete descriptive analysis, run **00 → 01 → 02 → 03**. Once `02` has produced the cleaned dataset, `04` and `05` can run independently of `03`.
-
-Notebook `05` compares a dummy baseline, **Logistic Regression, Random Forest, and XGBoost** using chronological train/validation/test cohorts. It includes feature ablation, threshold evaluation, and a final held-out test. Its additional plots (feature importance, cumulative gains, and calibration) are written to `outputs/figures/Modelling/` when the relevant cells run. These outputs are not published model benchmarks.
-
-## Reproducibility
-
-- Dependencies are pinned in [`requirements.txt`](requirements.txt); the exact Python interpreter and platform are **not** locked.
-- Notebook `05` uses `RANDOM_SEED = 42` from [`src/config.py`](src/config.py). Temporal splits use fixed dates rather than random sampling.
-- The pipeline includes input checks, data validation, and automated tests:
-
-```bash
-python -m pytest -q
-```
-
-**Reference data checks:** 112,650 merged item rows → 108,571 cleaned item rows → 95,075 eligible delivered orders, including 6,509 late orders.
-
-**Verification status:** Reference descriptive results are documented, but independent end-to-end reproduction of all six notebooks has **not** been confirmed. Notebook `04` assumes SP → RJ is the leading state pair for the reference data; notebook `05` also contains dataset-specific assertions. Review those checks when using different inputs.
-
-## Documentation and data use
-
-Detailed procedures are available in the [Merge](docs/Merge/User_Guide.md), [EDA](docs/EDA/User_Guide.md), [Cleaning](docs/Cleaning/User_Guide.md), and [Analysis](docs/Analysis/User_Guide.md) user guides. Implementation details for visualization and modeling are currently in notebooks `04` and `05`.
-
-The Olist dataset is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and is used for non-commercial academic analysis. Results concern historical eligible delivered orders; they should not be interpreted as causal evidence or validated deployment performance.
+| Merge | Combined item-level dataset and join checks | [Notebook](notebooks/00_data_merging.ipynb) · [User guide](docs/Merge/User_Guide.md) · [Technical reference](docs/Merge/Technical_Reference.md) · [Report](reports/Merge_Report.md) |
+| EDA | Profiles and data-quality observations | [Notebook](notebooks/01_exploratory_data_analysis.ipynb) · [User guide](docs/EDA/User_Guide.md) · [Technical reference](docs/EDA/Technical_Reference.md) · [Report](reports/EDA_Report.md) |
+| Cleaning | Cleaned item-level dataset of eligible delivered orders | [Notebook](notebooks/02_data_cleaning.ipynb) · [User guide](docs/Cleaning/User_Guide.md) · [Technical reference](docs/Cleaning/Technical_Reference.md) · [Report](reports/Cleaning_Report.md) |
+| Analysis | Order-level delivery outcomes and comparisons | [Notebook](notebooks/03_analysis.ipynb) · [User guide](docs/Analysis/User_Guide.md) · [Technical reference](docs/Analysis/Technical_Reference.md) · [Report](reports/Analysis_Report.md) |
+| Visualisation | Four revised delivery performance charts in `outputs/revised_charts/` | [Notebook](notebooks/04_visualisation.ipynb) |
+| Machine Learning | Late-delivery prediction experiments and diagnostic figures in `outputs/figures/Modelling/` | [Notebook](notebooks/05_modelling.ipynb) |
